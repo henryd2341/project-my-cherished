@@ -1,0 +1,39 @@
+.guide-button {display:inline-flex;align-items:center;justify-content:center;gap:.45em;white-space:nowrap}
+.guide-button>span:first-child {display:inline-grid;place-items:center;width:1.28em;height:1.28em;border:1px solid currentColor;border-radius:50%;font:bold .9em/1 var(--serif)}
+.scene-guide {position:absolute;z-index:1;top:10px;right:10px;min-height:36px;padding:3px 11px;border:3px double var(--gold);border-radius:0;background:var(--ink);color:var(--ivory);font:600 16px/1.2 var(--serif)}
+.scene>.scene-guide {right:calc(var(--rail) + 10px)}
+.scene-guide:hover:not(:disabled) {background:#384d82}
+.panel .panel-heading .guide-button {position:static;display:inline-flex;flex:none;width:32px;min-height:32px;height:32px;padding:0;margin-right:auto;font:500 14px/1.2 var(--serif)}
+.panel-heading .guide-label {display:none}
+.panel:is(.ledger,.schoolbook) .panel-heading .guide-button {margin:0;z-index:1;background:#48243b;color:#ffe7ae;border:3px double #c7a16e}
+.panel.schoolbook .panel-heading .guide-button {position:absolute;right:calc(1.4% + clamp(36px,3.3vw,48px) + 6px)}
+.guide-overlay {z-index:9}
+.panel.guide {z-index:10;width:min(610px,calc(100vw - 24px));padding:0;color:#49323b;background:#fcf0d9 url('./assets/archive/paper.png') repeat;border:4px double #ad895c;font-family:var(--serif)}
+.guide .panel-heading {position:sticky;top:0;z-index:1;margin:0;padding:6px 14px;color:#ffe8b7;background:#43283c;border-bottom:3px double #c7a16e}
+.guide .panel-heading h2 {font-size:clamp(18px,2.2vw,24px)}
+.guide .panel-heading button {color:inherit;background:transparent;border-color:#bb986c}
+.guide .panel-heading button:hover {background:#624154}
+.guide-paper {padding:clamp(14px,2.6vw,30px);line-height:1.55}
+.guide-crumb {display:flex;align-items:center;gap:.5em;color:#785642;font-size:14px}
+.guide-crumb button {min-height:32px;padding:0 4px;border:0;background:transparent;color:#674b38;text-decoration:underline;text-underline-offset:3px}
+.guide-paper h3 {margin:.12em 0;font-size:clamp(23px,3vw,34px);line-height:1.3;color:#47253b}
+.guide-intro {color:#6c4f49;margin:.3em 0 1em}
+.guide-steps {margin:0;padding:0;list-style:none;counter-reset:step}
+.guide-steps li {counter-increment:step;position:relative;padding:.6em 0 .65em 2.5em;border-top:1px solid #bf9d744d}
+.guide-steps li::before {content:counter(step,decimal-leading-zero);position:absolute;left:0;top:.65em;font:600 1.05em var(--serif);color:#936b46}
+.guide-steps strong {color:#472e3a;font-size:1.1em}.guide-steps p {margin:.15em 0 0}
+.guide-paper nav {display:grid;gap:5px;margin-top:.9em}
+.guide-paper nav button {display:flex;gap:.65em;align-items:center;text-align:left;padding:.35em .7em;border:1px solid #ba9b78;background:#fff6e4;color:#503244}
+.guide-paper nav img {width:1.5em;height:1.5em;object-fit:contain;image-rendering:pixelated}
+.guide-paper nav button span:last-child {margin-left:auto;color:#82634c}
+.guide-index-caption {font-size:.92em;color:#785642}
+@media(min-width:750px) {
+  .panel.guide:has([data-page=start]) {width:min(820px,calc(100vw - 30px))}
+  .guide-paper[data-page=start] {display:grid;grid-template-columns:minmax(0,1fr) 14rem;column-gap:24px}
+  .guide-paper[data-page=start]>:is(.guide-crumb,h3,.guide-intro) {grid-column:1/-1}
+  .guide-paper[data-page=start] nav {align-self:start;margin-top:0;padding-left:16px;border-left:1px solid #c5a57d}
+}
+@media(max-width:680px),(max-height:520px) {
+  .scene-guide {font-size:14px;min-height:32px}
+  .guide-paper {padding:12px 16px}
+}

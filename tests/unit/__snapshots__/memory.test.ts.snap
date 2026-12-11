@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`确认的关系修复说明不会被下一次数值变化挤出核心；整理后仍能读回性格、约定和被移出的原文 1`] = `
+{
+  "after": "{"factId":2,"text":"下月一起还书。","kind":"promise","sourceMessageIds":[11],"knownBy":["parent","daughter"],"disclosures":[]}
+性格基底: 纯真、好奇、活泼开朗、没有小心思但有点自私。开始愿意停下来听人解释。会看一眼对方的反应。",
+  "before": "{"factId":2,"text":"下月一起还书。","kind":"promise","sourceMessageIds":[11],"knownBy":["parent","daughter"],"disclosures":[]}
+{"factId":3,"text":"今天看云。","kind":"experience","sourceMessageIds":[13],"knownBy":["parent","daughter"],"disclosures":[]}
+性格基底: 纯真、好奇、活泼开朗、没有小心思但有点自私。开始愿意停下来听人解释。会看一眼对方的反应。",
+}
+`;

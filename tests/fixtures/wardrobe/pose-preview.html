@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><title>03 · 像素分层试衣</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f0e6;color:#343932;font:17px system-ui}header{max-width:1200px;margin:26px auto 0}h1{margin:.2em 0;font-size:26px}small{font-size:14px;color:#526453}
+main{display:flex;justify-content:center;gap:24px;padding:0 24px}figure{margin:18px 0;min-width:0}figure .daughter-figure{width:100%;height:min(75vh,768px)!important}figcaption{text-align:center;padding:8px}
+#app.face .daughter-figure{position:relative;aspect-ratio:1;height:auto!important;overflow:hidden}#app.face canvas{position:absolute;top:-2%;left:-35%;width:170%;height:auto}
+figure{width:340px}.layers figure{width:290px}
+</style><header><small>03 ／ 固定站姿 · 像素稿</small><h1 id="title">三款成衣</h1></header><main id="app"></main><script type="module">
+import {createApp,h} from 'vue'
+import DaughterFigure from '/src/ui/DaughterFigure.vue'
+import {garmentPresets} from '/src/content/wardrobe/presets.ts'
+const mode=new URLSearchParams(location.search).get('view'),first=garmentPresets[0].design
+const figure=(label,props,cls='')=>h('figure',{class:cls},[h(DaughterFigure,props),h('figcaption',label)])
+if(mode==='layers'){document.querySelector('#app').className='layers';document.querySelector('#title').textContent='身体、服装、表情与合成'}
+if(mode==='face'){document.querySelector('#app').className='face';document.querySelector('#title').textContent='表情特写 · 微笑、大笑与安静'}
+const face={design:first}
+createApp({render:()=>mode==='layers'?[
+ figure('身体',{design:first,view:'body'}),figure('服装',{design:first,view:'garment'}),figure('表情',{design:first,view:'expression'}),figure('合成',{design:first})
+]:mode==='face'?[figure('微笑',face),figure('大笑',{...face,expression:'laugh'}),figure('安静',{...face,expression:'calm'})]:garmentPresets.map(({design})=>figure(design.name,{design}))}).mount('#app')
+</script></html>

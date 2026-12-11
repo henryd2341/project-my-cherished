@@ -1,0 +1,104 @@
+main:has(>.welcome) {min-height:100dvh; display:grid; place-items:center; background:#251322}
+.welcome {--wine:#4a2137; --blue:#293964; --edge:#ba8957; --label:clamp(18px,1.9vw,30px);
+  width:min(100%,174dvh,1700px); height:min(100dvh,67vw); display:grid; grid-template-columns:42.8% minmax(0,1fr);
+  color:var(--wine); background:#422239; font:400 var(--label)/1.35 var(--serif)}
+.welcome p,.welcome h1,.welcome h2 {margin:0}
+.welcome-leaf {position:relative; min-height:0; min-width:0; text-align:center; color:#ffe3ac;
+  background:#4a1633 url('./assets/backgrounds/title-album.webp') left center/216.45% 100% no-repeat}
+/* The ribbon extends past the hinge, while the illustration on the title's right page stays behind. */
+.welcome-leaf::after {content:""; position:absolute; pointer-events:none; z-index:1; top:0; bottom:0; left:100%; width:12%;
+  background:url('./assets/backgrounds/title-album.webp') 48.91% center/1803.75% 100% no-repeat;
+  clip-path:polygon(0 3%,48% 1%,76% .8%,85% 1.4%,85% 3.3%,69% 5.1%,46% 6.1%,19% 5.9%,47% 8.7%,57% 11%,54% 14%,33% 17%,7% 20%,0 22%,0 18.5%,22% 15.2%,34% 12%,30% 9.9%,12% 7.1%,0 6.4%)}
+.welcome-memory {height:100%; overflow:auto; padding:clamp(20px,5.2dvh,60px) 10% clamp(18px,4.3dvh,44px); overflow-wrap:anywhere}
+.welcome .eyebrow {font:400 clamp(15px,1.6vw,23px)/1.25 var(--ui-font); color:#f1d7a4; letter-spacing:.06em}
+.welcome-memory h2 {display:flex; align-items:center; justify-content:center; gap:.32em; margin:.16em 0 .42em; color:#ffd28b; font-size:clamp(25px,3vw,46px); font-weight:400}
+.welcome-memory h2::before,.welcome-memory h2::after,.register-note::before,.register-note::after {content:""; width:1.15em; height:1px; background:currentColor; opacity:.65}
+.welcome-portrait {height:min(50dvh,32vw); width:80%; position:relative; isolation:isolate; display:grid; place-items:center; margin:auto; padding:6px;
+  border:4px double #f2c987; outline:1px solid #976346; background:#8f6357; box-shadow:0 3px 8px #281628}
+.welcome-portrait::before {content:""; position:absolute; inset:2px; z-index:-1;
+  background:linear-gradient(#ac74552b,#54344640),url('./assets/backgrounds/home.webp') 38% 50%/cover; filter:blur(1.25px) saturate(.72)}
+.welcome-portrait .daughter-figure {width:100%; height:100%; min-height:0}
+.welcome-portrait::after {content:""; position:absolute; inset:-4px; pointer-events:none; border:8px solid transparent; border-image:url('./assets/frames/title-plaque.svg') 10 stretch}
+.welcome .welcome-caption {max-width:90%; width:fit-content; margin:.28em auto 0; font-size:clamp(19px,2.2vw,34px); line-height:1.25}
+.welcome-caption strong {font-weight:400}.welcome-school {width:72%; border-top:1px solid var(--edge); margin:.28em auto 0!important; padding-top:.25em}
+.welcome .welcome-keepsake,.welcome-story {font-size:clamp(16px,1.45vw,23px); margin:.55em auto 0}
+.welcome details summary {cursor:pointer; list-style:none}.welcome summary::-webkit-details-marker {display:none}
+.welcome-story summary {color:#ffe09c; width:fit-content; min-height:44px; margin:auto; align-content:center}
+.welcome-story summary::after {content:"▸"; margin-left:.45em}.welcome-story[open] summary::after {content:"▾"}
+.welcome-story p {text-align:left; line-height:1.55; margin:.4em 0; color:#fff2d5}
+.creation {min-height:0; min-width:0; overflow:auto; padding:clamp(20px,4.5dvh,46px) 5.2%; display:flex; flex-direction:column; gap:clamp(12px,2.45dvh,26px);
+  border:7px double #97674f; border-left:0; box-shadow:inset 7px 0 10px -6px #69402e,inset 0 0 0 2px #ffe6bc;
+  background:linear-gradient(90deg,#a36d4533,transparent 5%,transparent 97%,#b4774826),#fff1da url('./assets/archive/paper.png') repeat}
+.creation>* {flex:none; min-width:0}
+.register-heading {display:flex; align-items:center; gap:.65em; padding:0 .3em .55em; border-bottom:3px double var(--edge); margin-bottom:auto}
+.register-heading img {width:clamp(44px,5vw,80px); height:auto; image-rendering:pixelated}
+.register-heading h1 {font-size:clamp(32px,4.35vw,70px); line-height:1.16; letter-spacing:.07em; font-weight:400}
+.register-heading h1:focus {outline:none}.register-heading span {align-self:flex-end; margin-left:auto; border-bottom:1px solid var(--edge)}
+.register-fields {display:grid; gap:clamp(12px,2dvh,26px)}
+.register-parent {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.65em}
+.register-line,.register-role {display:flex; flex-direction:row; align-items:center; min-width:0; gap:.55em; white-space:nowrap; margin:0}
+.creation :is(input,select,textarea) {min-width:0; border:1px solid #92725b; border-radius:2px; color:var(--wine); background:#fff8eb;
+  box-shadow:inset 1px 2px #c1a37b44; font:400 clamp(17px,1.72vw,26px)/1.2 var(--ui-font)}
+.register-line :is(input,select),.register-role label span {min-height:clamp(44px,6.2dvh,66px)}
+.register-role {border:0; padding:0; gap:0}.register-role>span {margin-right:.45em}
+.register-role label {margin:0; position:relative; cursor:pointer}
+.register-role label span {display:grid; place-items:center; padding:0 .45em; min-width:44px; background:#fff2dc; border:1px solid #987552}
+.register-role label+label span {border-left:0}
+.register-role input {position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; height:100%}
+.register-role input:checked+span {color:#ffe3aa; background:var(--blue); box-shadow:inset 0 0 0 2px #d6af72}
+.register-role input:focus-visible+span {outline:3px solid #bb702a; outline-offset:2px}
+.register-extras,.register-balance {border:4px double #c89e75; background:#f6e2c645}
+.register-extras summary {display:flex; align-items:center; gap:.65em; min-height:44px; padding:.4em .7em}
+.register-extras summary::before {content:""; flex:none; border-block:.25em solid transparent; border-left:.4em solid currentColor}.register-extras[open] summary::before {transform:rotate(90deg)}
+.register-extras small,.register-balance p,.register-note,.creation>p[role=status] {font:400 clamp(16px,1.35vw,21px)/1.4 var(--ui-font); color:#664c42}
+.register-extra-fields {padding:.3em .75em .75em; font-size:.85em}
+.register-extra-fields label {margin:0 0 .2em}.register-extra-fields textarea {margin-bottom:.45em}
+.register-extra-fields small {margin-top:.25em}.register-extra-fields input::file-selector-button {font:inherit; color:var(--wine); cursor:pointer}
+.register-balance {display:flex; justify-content:space-between; align-items:center; gap:.4em; padding:.5em .65em; background:#fff4df80}
+.register-balance>span {display:flex; align-items:center; gap:.3em; white-space:nowrap}
+.register-balance img {width:1.65em; image-rendering:pixelated}.register-balance>div {text-align:right}
+.register-balance output {font-size:clamp(28px,3.4vw,55px); line-height:1.1; color:var(--blue)}
+.register-balance p {margin:.25em 0 0}
+.register-note {display:flex; align-items:center; justify-content:center; gap:.65em; text-align:center}
+.register-actions {display:grid; grid-template-columns:1fr 1.9fr; gap:.55em; margin-top:auto}
+.register-actions button {border:7px solid transparent; border-image:url('./assets/frames/title-plaque.svg') 10 stretch; border-radius:0; background:#fff0d9; min-height:clamp(44px,7dvh,78px); color:var(--wine); font:inherit; padding:.15em .3em;
+  clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
+.register-actions button.primary {color:#ffe4a9; background:var(--blue); border-color:#d7ad69}
+.register-actions button:focus-visible {outline-offset:-6px}
+@media (forced-colors:active) {
+  .register-role input:checked+span {outline:3px solid Highlight; outline-offset:-4px}
+  .register-actions button {border:2px solid ButtonText; clip-path:none}
+}
+@media (orientation:landscape) and (max-height:620px) {
+  .welcome {width:100%; height:100dvh; grid-template-columns:35% minmax(0,1fr); --label:18px}
+  .welcome-memory {padding:16px 9%}.welcome-memory h2 {font-size:24px; margin:.1em 0 .25em}
+  .welcome-portrait {height:43dvh; width:66%}.welcome .welcome-caption {font-size:20px}
+  .welcome-school {font-size:16px}.welcome .welcome-keepsake,.welcome-story {font-size:16px; margin:.25em 0}
+  .creation {padding:10px 4%; gap:7px; border-width:4px}.register-fields {gap:5px}
+  .register-heading {padding:0 0 3px}.register-heading img {width:32px}.register-heading h1 {font-size:30px}
+  .register-extras summary {padding:3px 9px}.register-extras small,.register-balance p,.register-note {font-size:15px}
+  .register-balance {padding:3px 9px}.register-balance output {font-size:25px}.register-balance p {margin:0}
+}
+@media (orientation:landscape) and (max-height:470px) {
+  .welcome .welcome-keepsake {display:none}
+  .creation {gap:4px; padding-block:6px}.register-fields {gap:3px}
+  .register-extras summary>span {display:flex; align-items:baseline; gap:.5em; flex-wrap:wrap}
+  .register-extras,.register-balance {border-width:3px}
+  .register-balance {padding-block:2px}.register-balance p {line-height:1.15}
+  .register-note {line-height:1.15}
+}
+@media (max-width:680px) and (orientation:landscape) {
+  .register-parent {grid-template-columns:1fr}.register-role {justify-self:end}
+}
+@media (orientation:portrait) {
+  .welcome {width:100%; height:auto; display:block; --label:19px}
+  .welcome-leaf::after {display:none}.welcome-leaf {background-size:216.45% 100%}
+  .welcome-memory {display:grid; grid-template-columns:minmax(88px,29%) minmax(0,1fr); align-items:center; padding:22px 8%; column-gap:12px; overflow:visible}
+  .welcome-portrait {grid-column:1; grid-row:1/7; width:100%; height:155px}
+  .welcome-memory>:not(.welcome-portrait) {grid-column:2}
+  .welcome-memory h2 {font-size:24px; margin:2px 0}.welcome .welcome-caption,.welcome .welcome-school {font-size:17px; margin:2px auto!important}
+  .welcome .welcome-keepsake {display:none}.welcome-story {margin:0}.welcome-story[open] {grid-column:1/-1}
+  .creation {overflow:visible; gap:16px; padding:22px 5%; border:4px double #97674f}
+  .register-parent {grid-template-columns:1fr; gap:12px}.register-role>span {width:4em; margin-right:.55em}
+  .register-balance {flex-wrap:wrap}.register-balance>div {margin-left:auto}.register-actions button {font-size:17px}
+}

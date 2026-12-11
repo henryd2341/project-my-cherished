@@ -1,0 +1,120 @@
+import { beforeEach, expect, it, vi } from 'vitest'
+import { deleteDB } from 'idb'
+import { createFamily } from '../../src/application/game'
+import { choosePolicy, skipSchool, endMonth } from '../../src/application/month'
+import { beginInteraction, chooseEvent, previewInteraction, confirmInteraction, abandonInteraction } from '../../src/application/interaction'
+import { closeGameDB, gameDB, readLatestRun, readDraft, readHistory, readFacts } from '../../src/persistence/repository'
+import { eventGate, eventLocation } from '../../src/content/events'
+import { exchangeReview } from '../../src/content/bookExchange'
+import { runSchema, type RunState } from '../../src/domain/state'
+import { eventOutcomeSchema } from '../../src/domain/events'
+const profile={parentName:'林',daughterName:'梅芙',parentRole:'father',jobId:'porter',familyLife:'',appearance:''}
+const command=(r?:RunState)=>({runId:r?.runId??crypto.randomUUID(),commandId:crypto.randomUUID(),expectedRevision:r?.revision??0})
+async function ready(policy='independent'){let r=await createFamily(command(),profile,()=>true);r=await choosePolicy(command(r),policy,()=>true);return skipSchool(command(r),()=>true)}
+async function next(r:RunState){r=await endMonth(command(r),()=>true);if(r.phase==='review')return r;r=await choosePolicy(command(r),r.policy,()=>true);return skipSchool(command(r),()=>true)}
+async function select(r:RunState,id:string,choice:string){const out=await beginInteraction(command(r),id,()=>true);return chooseEvent(command(out.run),out.run.pendingInteractionId!,choice,()=>true)}
+async function finish(r:RunState){const p=await previewInteraction(command(r),r.pendingInteractionId!,()=>true),d=(await readDraft(r.runId,r.pendingInteractionId!))!;return confirmInteraction(command(p.run),d.id,d.preview!.id,()=>true)}
+async function node(r:RunState,id:string,choice:string){return (await finish((await select(r,id,choice)).run)).run}
+beforeEach(async()=>{vi.restoreAllMocks();await closeGameDB();await deleteDB('cherished-game')})
+
+it.each(['b1_voluntary','b1_conditions'])('B1 %s 保存共同约定，两链同月各一个节点且只收1AP',async(choice)=>{
+  const initial=await ready('considerate');let r=await node(initial,'event_a1','a1_dismantle');r=await node(r,'event_b1',choice)
+  expect(r.actionPoints).toBe(4);expect(r.money).toBe(initial.money);expect(r.inventory).toEqual(initial.inventory);expect(r.daughter).toEqual(initial.daughter)
+  expect(r.relationships.hudson.affection).toBe(6);expect(r.relationships.berenice.affection).toBe(6);expect(r.relationships.jocelyn.affection).toBe(0)
+  expect(r.chains.exchange.submitted[0]!.outcome).toMatchObject({jointConsent:true,rule:choice==='b1_voluntary'?'voluntary':'explicit_conditions',responsibilities:{daughter:expect.any(String),hudson:expect.any(String),berenice:expect.any(String)},timeBoundary:expect.stringContaining('三点')})
+  const fact=(await readFacts(r.runId)).find(f=>f.sourceRecordId===r.chains.exchange.submitted[0]!.recordId)!
+  expect(fact.knownBy).toEqual(['daughter','hudson','berenice']);expect(fact.text).not.toContain('小风车');expect(fact.text).not.toContain('擅自拆动')
+  expect(eventGate(r,'event_a2')).toContain('下个月');expect(eventGate(r,'event_b2')).toContain('下个月');r=await next(r);expect(eventGate(r,'event_b2')).toBe('');expect(eventLocation(r,'event_b2')).toBe('windmill_square')
+})
+
+it.each([
+  ['b2_observe',5,5,'unchanged',true],['b2_adjust',5,5,'agreed',true],
+  ['b2_break_rule',0,-5,'unilateral',true],['b2_hold_hudson',-5,0,'unchanged',false],['b2_both',-5,-5,'unilateral',false],
+] as const)('B2 %s 逐人结算，保留规则与时间各自后果',async(choice,h,b,ruleChange,respectedTime)=>{
+  for(const first of ['b1_voluntary','b1_conditions']){
+    await closeGameDB();await deleteDB('cherished-game')
+    let r=await node(await ready('considerate'),'event_b1',first);r=await next(r)
+    const before=r;r=await node(r,'event_b2',choice)
+    expect(r.relationships.hudson.affection-before.relationships.hudson.affection).toBe(h>0?6:h);expect(r.relationships.berenice.affection-before.relationships.berenice.affection).toBe(b>0?6:b)
+    const outcome=r.chains.exchange.submitted[1]!.outcome;expect(outcome).toMatchObject({ruleChange,respectedTime,adjustmentConsent:ruleChange==='unchanged'?null:ruleChange==='agreed'})
+    if(outcome.nodeId!=='event_b2')throw new Error('missing');expect(!!outcome.dissatisfaction.hudson).toBe(h<0);expect(!!outcome.dissatisfaction.berenice).toBe(b<0)
+    expect(outcome.actualRule).toBe((first==='b1_voluntary')===(ruleChange==='unchanged')?'voluntary':'explicit_conditions')
+    expect(r.actionPoints).toBe(5);expect(r.money).toBe(before.money);expect(r.inventory).toEqual(before.inventory);expect(r.daughter).toEqual(before.daughter)
+    const record=(await readHistory(r.runId)).at(-1)!;expect(record.participantIds).toEqual(['daughter','hudson','berenice']);expect(record.text).toContain('三点');expect(exchangeReview(r)).toContain('尚未完成')
+  }
+})
+it.each([
+  ['b3_continue',5,5,'reconsider','reconsider'],['b3_adjust',5,5,'reconsider','reconsider'],['b3_stop',5,5,'stop','stop'],
+  ['b3_push_hudson',-5,0,'stop','reconsider'],['b3_push_berenice',0,-5,'reconsider','stop'],['b3_push_both',-5,-5,'stop','stop'],['exit',0,0,null,null],
+] as const)('B3 %s 尊重分别意愿且保留未修复的不满',async(choice,h,b,hWish,bWish)=>{
+  let r=await node(await ready('considerate'),'event_b1','b1_voluntary');r=await node(await next(r),'event_b2','b2_both');const previous=r.chains.exchange.submitted[1]!.outcome
+  r=await next(r);const before=r,chosen=await select(r,'event_b3',choice),draft=(await readDraft(r.runId,chosen.run.pendingInteractionId!))!
+  if(previous.nodeId!=='event_b2')throw new Error('missing')
+  for(const person of ['hudson','berenice'] as const)expect(draft.messages.some(m=>m.speakerId==='narrator'&&m.text.includes(previous.dissatisfaction[person]!))).toBe(true)
+  r=(await finish(chosen.run)).run;const outcome=r.chains.exchange.submitted[2]!.outcome;if(outcome.nodeId!=='event_b3')throw new Error('missing')
+  expect(outcome.intentions).toEqual({hudson:hWish,berenice:bWish});expect(r.chains.exchange.status).toBe(choice==='exit'?'exited':'completed')
+  expect(r.relationships.hudson.affection).toBe(Math.max(0,before.relationships.hudson.affection+(h>0?6:h)));expect(r.relationships.berenice.affection).toBe(Math.max(0,before.relationships.berenice.affection+(b>0?6:b)))
+  const fact=(await readFacts(r.runId)).find(f=>f.sourceRecordId===r.chains.exchange.submitted[2]!.recordId)!
+  for(const person of ['hudson','berenice'] as const){expect(outcome.unresolved[person]).toContain(previous.dissatisfaction[person]);const recall=draft.messages.find(m=>m.text.includes(previous.dissatisfaction[person]!))!;expect(fact.sourceMessageIds).toContain(recall.id)}
+  expect(r.actionPoints).toBe(5);expect(r.money).toBe(before.money);expect(r.inventory).toEqual(before.inventory);expect(r.daughter).toEqual(before.daughter)
+  expect((await beginInteraction(command(r),'talk_hudson',()=>true)).run.pendingInteractionId).toBeTruthy()
+})
+it.each(['independent','curious','considerate'])('%s 最早1/2/3与延期4/5/6；不把未解决问题清零或合并意愿',async(policy)=>{
+  let r=await ready(policy);const delay=policy==='considerate'?3:0;for(let i=0;i<delay;i++)r=await next(r)
+  r=await node(r,'event_b1','b1_conditions');r=await node(await next(r),'event_b2',policy==='curious'?'b2_hold_hudson':'b2_observe');r=await node(await next(r),'event_b3','b3_continue')
+  expect(r.chains.exchange.submitted.map(s=>s.monthIndex)).toEqual([delay,delay+1,delay+2]);const o=r.chains.exchange.submitted[2]!.outcome;if(o.nodeId!=='event_b3')throw new Error('missing')
+  expect(o.intentions).toEqual({hudson:policy==='curious'?'reconsider':'continue',berenice:'continue'})
+  expect(r.relationships.hudson.affection).toBe(policy==='curious'?5:policy==='considerate'?18:15);expect(r.relationships.berenice.affection).toBe(policy==='curious'?10:policy==='considerate'?18:15)
+  while(r.phase!=='review')r=await next(r);expect(exchangeReview(r)).toContain('阶段结束');expect(r.chains.exchange.submitted).toHaveLength(3)
+})
+it.each([0,1])('第%s节点礼貌退出与未完成半年；不关闭另一链或普通交流',async(index)=>{
+  let r=await ready();if(index)r=await next(await node(r,'event_b1','b1_voluntary'))
+  const before=r;r=await node(r,index?'event_b2':'event_b1','exit');expect(r.relationships).toMatchObject({hudson:{affection:before.relationships.hudson.affection},berenice:{affection:before.relationships.berenice.affection}});expect(r.actionPoints).toBe(before.actionPoints-1);expect(r.chains.exchange.status).toBe('exited')
+  expect(eventGate(r,'event_a1')).toBe('');r=await node(r,'event_a1','a1_listen');while(r.phase!=='review')r=await next(r);expect(exchangeReview(r)).toContain('已退出');expect(r.chains.windmill.status).toBe('active');expect(r.chains.exchange.submitted).toHaveLength(index+1)
+})
+it('暂缓无写入、放弃无后果；未完成半年不补演',async()=>{
+  let r=await ready();expect(eventGate(r,'event_b1')).toBe('');expect(await readLatestRun()).toEqual(r)
+  const choice=await select(r,'event_b1','b1_conditions');r=(await abandonInteraction(command(choice.run),choice.run.pendingInteractionId!,()=>true)).run
+  expect(r.actionPoints).toBe(6);expect(r.chains.exchange.submitted).toHaveLength(0);expect(await readFacts(r.runId)).toHaveLength(0)
+  r=await node(r,'event_b1','b1_voluntary');while(r.phase!=='review')r=await next(r);expect(r.chains.exchange.submitted).toHaveLength(1);expect(exchangeReview(r)).toContain('尚未完成')
+})
+it('0好感不删负面事实；双人预览刷新、原子回滚和幂等，旧进度默认新增B',async()=>{
+  let r=await next(await node(await ready(),'event_b1','b1_voluntary'));r={...r,relationships:{...r.relationships,hudson:{...r.relationships.hudson,affection:0},berenice:{...r.relationships.berenice,affection:999}}};await (await gameDB()).put('runs',r)
+  const old={...r,chains:{windmill:r.chains.windmill}};expect(runSchema.parse(old).chains.exchange).toEqual({status:'available',submitted:[]})
+  const chosen=await select(r,'event_b2','b2_hold_hudson'),p=await previewInteraction(command(chosen.run),chosen.run.pendingInteractionId!,()=>true),d=(await readDraft(r.runId,chosen.run.pendingInteractionId!))!,intent=command(p.run)
+  if(d.preview!.change.target!=='event')throw new Error('missing');expect(d.preview!.change.relationships).toMatchObject([{npcId:'hudson',baseDelta:-5,delta:0},{npcId:'berenice',baseDelta:0,delta:0}])
+  await closeGameDB();expect(await readDraft(r.runId,d.id)).toEqual(d)
+  const add=IDBObjectStore.prototype.add,spy=vi.spyOn(IDBObjectStore.prototype,'add').mockImplementation(function(this:IDBObjectStore,...args){if(this.name==='facts')throw new DOMException('quota','QuotaExceededError');return add.apply(this,args)})
+  await expect(confirmInteraction(intent,d.id,d.preview!.id,()=>true)).rejects.toMatchObject({code:'STORAGE_FULL'});expect(await readLatestRun()).toEqual(p.run);expect((await readLatestRun())!.relationships).toEqual(r.relationships);spy.mockRestore()
+  const done=await confirmInteraction(intent,d.id,d.preview!.id,()=>true);expect(await confirmInteraction(intent,d.id,d.preview!.id,()=>true)).toEqual(done);expect(done.run.chains.exchange.submitted).toHaveLength(2);expect(exchangeReview(done.run)).toContain('强留哈德森');expect(done.run.relationships.hudson.affection).toBe(0)
+  await expect(confirmInteraction(command(p.run),d.id,d.preview!.id,()=>true)).rejects.toMatchObject({code:'STALE_REVISION'})
+})
+it('拒绝跨链选项和矛盾结果；候选夹紧仍不能篡改同意或名单',async()=>{
+  let r=await next(await node(await ready('considerate'),'event_b1','b1_voluntary'));r={...r,relationships:{...r.relationships,hudson:{...r.relationships.hudson,affection:999}}};await (await gameDB()).put('runs',r)
+  const start=await beginInteraction(command(r),'event_b2',()=>true),id=start.run.pendingInteractionId!
+  await expect(chooseEvent(command(start.run),id,'a2_private',()=>true)).rejects.toMatchObject({code:'PREVIEW_INVALID'})
+  const chosen=await chooseEvent(command(start.run),id,'b2_adjust',()=>true),p=await previewInteraction(command(chosen.run),id,()=>true),d=(await readDraft(r.runId,id))!
+  if(d.preview!.change.target!=='event')throw new Error('missing');expect(d.preview!.change.relationships[0]).toMatchObject({before:999,after:1000,delta:1,baseDelta:5})
+  await (await gameDB()).put('drafts',{...d,preview:{...d.preview!,change:{...d.preview!.change,chainId:'windmill'}}});await expect(confirmInteraction(command(p.run),id,d.preview!.id,()=>true)).rejects.toThrow();await (await gameDB()).put('drafts',d)
+  r=(await confirmInteraction(command(p.run),id,d.preview!.id,()=>true)).run;const second=r.chains.exchange.submitted[1]!.outcome
+  expect(eventOutcomeSchema.safeParse({...second,adjustmentConsent:false}).success).toBe(false)
+  const bad=structuredClone(r);bad.chains.exchange.submitted[1]!.outcome={...second,actualRule:'voluntary'} as typeof second;expect(runSchema.safeParse(bad).success).toBe(false)
+  r=await node(await next(r),'event_b3','b3_push_hudson');const last=r.chains.exchange.submitted[2]!.outcome
+  expect(eventOutcomeSchema.safeParse({...last,intentions:{hudson:'continue',berenice:'continue'}}).success).toBe(false)
+  if(last.nodeId!=='event_b3')throw new Error('missing');expect(last.unresolved.hudson).not.toContain('再次');expect(last.unresolved.hudson).toContain('强求');expect(last.unresolved.berenice).toBeNull()
+})
+
+
+it('两链最早同时完成六节点，共扣六点且各自结果独立',async()=>{
+  let r=await ready();const a=['a1_listen','a2_private','a3_stable'],b=['b1_voluntary','b2_adjust','b3_stop']
+  for(let i=0;i<3;i++){
+    if(i)r=await next(r)
+    r=await node(r,`event_a${i+1}`,a[i]!);r=await node(r,`event_b${i+1}`,b[i]!);expect(r.actionPoints).toBe(4)
+    expect(r.chains.windmill.submitted).toHaveLength(i+1);expect(r.chains.exchange.submitted).toHaveLength(i+1)
+  }
+  expect(r.chains.windmill.status).toBe('completed');expect(r.chains.exchange.status).toBe('completed');expect(r.relationships).toMatchObject({jocelyn:{affection:20},hudson:{affection:15},berenice:{affection:15}})
+})
+it('跨节点校验拒绝清空 B2 留下的不满',async()=>{
+  let r=await node(await ready(),'event_b1','b1_voluntary');r=await node(await next(r),'event_b2','b2_both');r=await node(await next(r),'event_b3','b3_stop')
+  const bad=structuredClone(r),last=bad.chains.exchange.submitted[2]!.outcome;if(last.nodeId!=='event_b3')throw new Error('missing');last.unresolved.hudson=null;expect(runSchema.safeParse(bad).success).toBe(false)
+})

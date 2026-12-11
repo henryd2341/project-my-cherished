@@ -1,0 +1,1 @@
+This stand-in for private reference art must return HTTP 403 from the dev server.

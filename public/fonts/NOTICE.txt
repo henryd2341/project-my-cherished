@@ -1,0 +1,17 @@
+Game fonts — local copies of the ZeoSeven Fonts API stylesheets and WOFF2 subsets.
+The game serves the subsets unchanged and does not contact the CDN.
+
+572 — GNU Unifont 18.0.01, distributed here under the SIL Open Font License 1.1.
+Copyright © 1998–2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller,
+Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt,
+Ho-Seok Ee, et al. See 572/OFL.txt.
+https://fontsapi.zeoseven.com/572/main/result.css
+https://unifoundry.com/unifont/
+
+217 — CLFN 24x CN Regular, version 2.0.
+© 1988 ISAS, 2015–2020 VileR, 2024 DWNfonts. The distributed font credits
+ISAS and VileR as designers and specifies CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/
+The author's repository also supplies the permission notice in 217/COPYING.txt.
+https://fontsapi.zeoseven.com/217/main/result.css
+https://github.com/DWNfonts/CLFN

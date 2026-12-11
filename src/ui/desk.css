@@ -1,0 +1,171 @@
+/* 存档匣与设置共用经历册的封边、金饰和纸张。 */
+.panel.ledger:is(.savebox,.preferences,.backpack,.boutique) {
+  display:flex; flex-direction:column; width:min(1120px,77vw); height:min(74dvh,690px); min-height:0;
+  font-size:clamp(16px,1.45vw,21px)
+}
+.panel.preferences .panel-heading h2::before {background-image:url('./assets/icons/settings.png')}
+.panel.savebox .panel-heading h2::before {background-image:url('./assets/archive/save-chest.png')}
+.desk-paper {min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain;
+  padding:clamp(17px,2vw,32px) clamp(17px,2.55vw,40px); background:var(--paper-stock);
+  border:6px solid transparent; border-image:url('./assets/archive/entry-edge.png') 54 / clamp(18px,2vw,32px) stretch; overflow-wrap:anywhere}
+.desk-paper h3,.save-index h3 {font-size:1.2em; margin:0 0 .6em; padding-bottom:.25em; border-bottom:1px solid #b0916d}
+.desk-paper h3::before {content:""; display:inline-block; width:1.4em; height:.85em; margin-right:.35em; background:url('./assets/archive/gold-sprig.png') center/contain no-repeat}
+.desk-paper :is(input,select,textarea):not([type=checkbox],[type=file]) {min-width:0; border:1px solid #aa8460; border-radius:0; background:#fff7e7; color:#402d32; font-weight:500}
+.desk-paper label {font-weight:700}
+.desk-paper small,.desk-note,.save-footnote {font-size:.86em; color:#715442; line-height:1.5}
+.desk-paper button,.portrait-upload {border:3px double #ad835e; background:#f9e8cf; color:#4a2935; font-weight:700; border-radius:0; padding:.26em .75em}
+.desk-paper button.primary,.save-index .save-card[aria-pressed=true],.context-input button {background:linear-gradient(100deg,#344f85,#263e71); color:#fff0c5; border-color:#ba965d}
+.desk-paper button.primary:hover:not(:disabled),.context-input button:hover:not(:disabled) {background:#445c90}
+.desk-paper [role=status],.desk-paper .error {padding:.35em .65em; margin:.5em 0; border-left:3px solid #aa8156; background:#edd6b3; font-size:.92em}
+.desk-paper .error {border-color:#993e50; color:#772736}
+.settings-tabs {display:grid; grid-template-rows:auto minmax(0,1fr); flex:1; min-height:0}
+.settings-tabs>[hidden] {display:none}
+.settings-tablist {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:.15em 0}
+.preferences .settings-tablist {grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr)}
+.settings-tablist button,.backup-tools button {border:3px double #c8a377; border-radius:0; background:#542d3e; color:#ffe0aa; font-weight:700}
+.settings-tablist button {font-size:1.06em; line-height:1.2; min-height:44px; padding:.45em .2em}
+.settings-tablist button[data-state=active],.settings-tablist button:hover:not(:disabled) {background:#2d487c; color:#ffe9a8}
+.profile-sheet,.context-preview {display:grid; grid-template-columns:minmax(0,27%) minmax(0,1fr); min-height:100%; gap:clamp(16px,2.4vw,38px)}
+.profile-portrait,.context-input {border-right:1px solid #bd9b76; padding-right:clamp(15px,2.4vw,35px)}
+.profile-portrait {display:flex; align-items:center; flex-direction:column; gap:.55em; padding-top:.55em; text-align:center}
+.profile-portrait .avatar {width:min(92%,195px); height:auto; aspect-ratio:1; border:5px double #ac804e; box-shadow:1px 2px 0 #a47548; image-rendering:pixelated}
+.portrait-upload {position:relative; margin:0; cursor:pointer; overflow:hidden}
+.portrait-upload input {position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer}
+.portrait-upload:focus-within {outline:3px solid #bc7c26; outline-offset:2px}
+.profile-fields,.ai-settings {display:flex; flex-direction:column; min-width:0}
+.profile-fields .fields {grid-template-columns:repeat(2,minmax(0,1fr)); gap:1em; padding-bottom:.6em; border-bottom:1px solid #cfb28d}
+.profile-fields>.fields+label {flex:1; margin:.6em 0}
+.profile-fields textarea {flex:1; min-height:5em}
+.profile-actions,.model-actions {display:flex; align-items:center; justify-content:flex-end; gap:.65em; flex-wrap:wrap; padding-top:.65em; border-top:1px solid #bd9b76}
+.ai-settings {min-height:100%}.ai-settings fieldset {margin:0; padding:0; border:0; min-width:0}
+.model-bar,.model-line,.model-pair,.model-options {border-bottom:1px solid #d6b993; padding:.65em 0}
+.model-bar,.model-pair {display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:1em}
+.model-bar {padding-top:0}
+.model-bar label,.model-pair label,.profile-fields .fields label,.ai-settings .model-line {display:flex; flex-direction:row; align-items:center; gap:.65em; margin:0; white-space:nowrap}
+.model-bar select,.model-pair input,.profile-fields .fields input,.model-line :is(input,select) {flex:1; width:0}
+.ai-settings .model-line {display:grid; grid-template-columns:6em minmax(0,1fr)}
+.model-line :is(input,select) {width:100%}
+.ai-settings .check-line {display:flex; flex-direction:row; align-items:center; gap:.5em}
+.check-line input {width:1.1em; min-height:0; height:1.1em; accent-color:#724756}
+.model-options {font-size:.92em; border-bottom:0}.model-options>p {margin:0 0 .3em}
+.model-options details {font-size:.9em}.model-options summary,.context-result summary {cursor:pointer}
+.model-options details[open] summary {margin-bottom:.6em}
+.preset-buttons {display:flex; flex-wrap:wrap; align-items:center; gap:.4em; margin-bottom:.5em}
+.model-actions {margin-top:auto}.model-actions .primary {margin-right:auto}
+.probe-target {margin-top:1em}.probe-target h3 {font-size:1.05em}.probe-target .endpoint,.probe-output {overflow-wrap:anywhere}.probe-output {white-space:pre-wrap}
+.context-preview {grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+.context-input textarea {min-height:5.5em}.context-input button,.context-result>button {display:block; margin:.9em auto}
+.context-result {min-width:0}.context-result details {border-bottom:1px solid #c7a580}
+.context-result summary {padding:.3em 0; font-weight:600}.context-result pre {padding:.45em; background:#fffaed}
+.save-panel {display:grid; grid-template-columns:minmax(0,30%) minmax(0,1fr); flex:1; min-height:0}
+.save-index {display:flex; flex-direction:column; min-height:0; min-width:0; padding:.5em clamp(10px,1.1vw,18px) .6em 4px; color:#ffe2b0}
+.save-index h3 {text-align:center}.save-index nav {display:grid; grid-auto-rows:max-content; align-content:start; gap:.55em; overflow:auto; padding:3px}
+.save-index .save-card {text-align:left; position:relative; display:grid; gap:.12em; width:100%; padding:.6em .7em; background:#513044; color:#ffeac1; border:3px double #b49167; overflow-wrap:anywhere}
+.save-index .save-card:hover:not(:disabled),.backup-tools button:hover:not(:disabled) {background:#3e5382}
+.save-index .save-card strong {font-size:1.04em}
+.save-index .save-card:has(.current-seal) strong {padding-right:2.15em}
+.save-index .save-card span:not(.current-seal),.save-index small {font-size:.82em; color:#f0d7b4}
+.save-entry {position:relative}
+.save-card>span:not(.current-seal),.save-card>small:last-child {padding-right:28px}
+.save-index .save-remove {position:absolute; right:4px; bottom:4px; display:grid; place-items:center; width:28px; height:28px; min-height:0; padding:0; border:1px solid transparent; background:transparent; color:#ff9992; font:700 24px/1 var(--serif)}
+.save-index .save-remove:is(:hover,:focus-visible):not(:disabled) {background:#6e2539; border-color:#e59b91; color:#ffd2c6}
+.delete-overlay {z-index:7}
+.panel.delete-prompt {z-index:8; width:min(29rem,calc(100vw - 28px)); background:#fff0da url('./assets/archive/paper.png') repeat; font-family:var(--serif); color:#482e36; border:4px double #ba956a}
+.delete-prompt h2 {margin:0 0 .7em; padding-bottom:.35em; border-bottom:1px solid #be9b75}
+.delete-prompt small {display:block; color:#715442}
+.delete-prompt footer {display:flex; justify-content:flex-end; gap:.65em}
+.delete-prompt .confirm-delete {background:#833744; color:#fff1dd; border-color:#6d2835}
+.delete-prompt .confirm-delete:hover:not(:disabled) {background:#702d3a}
+.current-seal {position:absolute; top:.45em; right:.45em; padding:.02em .32em; font-size:.74em; color:#472838; background:#efd28a}
+.backup-tools {display:grid; flex:none; gap:.2em; padding:.5em 3px 0; margin-top:auto}
+.backup-tools>div {display:flex; flex-wrap:wrap; gap:.35em}
+.backup-tools button {flex:1 0 auto; padding:.2em .35em}
+.backup-links button {background:transparent; border:0; font-weight:500; font-size:.9em}
+.save-page>section,.checkpoint-page {min-width:0}
+.checkpoint-page {display:flex; flex-direction:column; min-height:100%}
+.checkpoint-page form {display:flex; gap:.6em; align-items:end; padding:.25em 0 1em}
+.checkpoint-page form label {flex:1; flex-direction:row; align-items:center; gap:.5em; white-space:nowrap; min-width:0; margin:0} .checkpoint-page form input {flex:1}.panel .checkpoint-page form>button {margin:0}
+.checkpoints {list-style:none; margin:0; padding:0}
+.checkpoints li {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4em; padding:.5em .65em; border:3px double #b99b77; margin-bottom:.45em; background:#fff3dd70}
+.checkpoints strong {overflow-wrap:anywhere}.checkpoint-actions {display:flex; gap:.4em; flex-wrap:wrap; font-size:.86em}
+.save-footnote {margin:auto 0 0; text-align:center; padding-top:1em}
+@media(max-width:1050px) {
+  .panel.ledger:is(.savebox,.preferences,.backpack,.boutique) {width:94vw}
+}
+@media(max-height:600px) {
+  .panel.ledger:is(.savebox,.preferences,.backpack,.boutique) {height:94dvh; font-size:16px}
+  .save-index {padding-block:.25em}
+  .save-index h3 {margin-bottom:.25em}
+  .save-index nav {gap:.3em}.save-index .save-card {padding:.2em .6em; line-height:1.3}
+  .settings-tablist button {min-height:36px; padding:.22em}
+  .desk-paper {padding:12px 20px}
+  .profile-portrait {gap:.2em; padding-top:0}.profile-portrait .avatar {max-width:80px}
+  .profile-fields .fields {padding-bottom:.35em}.profile-fields>.fields+label {flex:none; margin:.25em 0}.profile-fields textarea {flex:none; height:3.5em; min-height:3.5em}.profile-fields .desk-note {margin:0 0 .35em}
+  .profile-actions {margin-top:auto; padding-top:.35em}.profile-actions button {min-height:36px}
+}
+@media(max-width:620px) {
+  .panel.ledger:is(.savebox,.preferences,.backpack,.boutique) {width:96vw; height:88dvh}
+  .desk-paper {padding:12px}.settings-tablist button {min-height:44px;font-size:.94em}
+  .preferences .settings-tablist {grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-sheet,.context-preview {display:flex; flex-direction:column; gap:1em}
+  .profile-portrait {display:grid; grid-template-columns:80px 1fr; justify-items:start; align-items:center; text-align:left; gap:.3em .8em; padding:0 0 .7em; border:0; border-bottom:1px solid #bd9b76}
+  .profile-portrait .avatar {width:80px; grid-row:span 3}
+  .profile-portrait small br {display:none}
+  .profile-fields .fields label,.model-pair label {align-items:stretch; flex-direction:column; gap:.2em}
+  .profile-fields .fields input,.model-pair input {width:100%; flex:auto}
+  .context-input {border:0; padding:0}.context-input .desk-note {margin:0}
+  .model-bar {grid-template-columns:auto 1fr}.model-bar label {gap:.3em}
+  .save-panel {display:flex; flex-direction:column}
+  .save-index {flex:none; padding:.2em 0}.save-index h3 {margin-bottom:.2em;font-size:1em}
+  .save-index nav {max-height:14dvh}.save-index .save-card {padding:.3em .7em}
+  .backup-tools {padding:.35em 0}
+  .backup-tools button {min-height:36px; padding:.15em .4em}
+  .save-page {flex:1}.checkpoint-page form {align-items:stretch; flex-direction:column}
+}
+
+.panel.backpack .panel-heading h2::before {background-image:url('./assets/icons/bag.png')}
+.panel.boutique .panel-heading h2::before {background-image:url('./assets/icons/wardrobe.png')}
+.boutique-counter {display:flex; align-items:center; gap:.7em}
+.boutique-counter .settings-tablist {flex:1}
+.boutique-counter>span {display:flex; align-items:center; gap:.3em; color:#f1d99f; white-space:nowrap; font-variant-numeric:tabular-nums}
+.boutique-counter img {width:1.35em; image-rendering:pixelated}
+:is(.backpack,.boutique) .settings-tablist {grid-template-columns:repeat(2,minmax(0,1fr))}
+.bag-contents {display:grid; grid-template-columns:minmax(0,39%) minmax(0,1fr); gap:clamp(16px,2.7vw,40px); min-height:100%}
+.bag-plate {background:#724547 url('./assets/backgrounds/satchel.webp') center 60%/cover; border:4px double #ab7953; box-shadow:1px 2px 0 #b79a71}
+.bag-list {min-width:0}.bag-list h3 small {float:right; margin-top:.35em; font-size:.7em; font-weight:500}
+.bag-list ul {list-style:none; margin:0 0 .8em; padding:0}
+.bag-list li {display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.65em; padding:.75em 0; border-bottom:1px solid #c5a77f}
+.bag-list li img {width:clamp(36px,4.4vw,64px); height:clamp(36px,4.4vw,64px); object-fit:contain; image-rendering:pixelated}
+.bag-list li strong {font-size:1.1em}.bag-list li span {font:.8em var(--serif); color:#6b4c42; white-space:nowrap}
+.bag-list li button {font-size:.9em}.bag-empty {padding:1.2em 0}.bag-empty strong,.bag-empty span {display:block}.bag-empty span {color:#725442; margin-top:.5em}
+.item-result {white-space:pre-line}
+:is(.backpack,.boutique) .wardrobe {display:grid; grid-template-columns:minmax(0,39%) minmax(0,1fr); gap:.5em clamp(16px,2.7vw,40px); align-content:start}
+:is(.backpack,.boutique) .wardrobe>* {grid-column:2}
+:is(.backpack,.boutique) .garment-list {margin:0; padding:0 0 .5em; border-bottom:1px solid #b99b77}
+:is(.backpack,.boutique) .garment-list button {text-align:left; line-height:1.3}
+:is(.backpack,.boutique) .garment-list button[aria-pressed=true] {background:#344c7c; border:3px double #c8a46b; color:#fff0cb}
+:is(.backpack,.boutique) .garment-list button[aria-pressed=true] small {color:#ffe2ae}
+:is(.backpack,.boutique) .garment-preview {display:contents}
+:is(.backpack,.boutique) .garment-preview .daughter-figure {grid-area:1/1/span 5/2; width:100%; height:clamp(240px,45dvh,440px); background:radial-gradient(ellipse at center,#fff8e7,#e6ca9e); border:4px double #ab7953}
+:is(.backpack,.boutique) .garment-preview>div {grid-column:2}:is(.backpack,.boutique) .garment-preview button {margin:0 .4em .4em 0}
+:is(.backpack,.boutique) .wardrobe>button {justify-self:start; font-size:.82em}
+.boutique .garment-list {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4em}
+.boutique .garment-list button {display:grid; grid-template-columns:auto 1fr; align-content:center; align-items:center; gap:0 .5em; padding:.25em; font-size:.95em}
+.boutique .garment-list button::before {content:""; grid-row:span 2; align-self:stretch; width:clamp(32px,5vw,72px); aspect-ratio:158/200; background:var(--swatch) center/contain no-repeat,radial-gradient(#605165,#342b40); border:1px solid #aa835e}
+.boutique [data-garment="berry-dress"] {--swatch:url('./assets/shop/berry-dress.webp')}
+.boutique [data-garment="sage-dress"] {--swatch:url('./assets/shop/sage-dress.webp')}
+.boutique .garment-list small {align-self:start}
+.boutique .garment-preview .daughter-figure {border:5px double #ac824d; border-radius:48% 48% 4px 4px / 20% 20% 4px 4px; background:radial-gradient(ellipse at 50% 40%,#fff9e9,#e9d5bc 75%,#c6a187)}
+@media(max-height:600px) {
+  .bag-list li {padding:.35em 0}:is(.backpack,.boutique) .garment-preview .daughter-figure {height:200px}
+  :is(.backpack,.boutique) .garment-preview>div {display:flex; flex-direction:column}
+  :is(.backpack,.boutique) .garment-preview label {flex-direction:row; align-items:center; gap:.6em}
+  :is(.backpack,.boutique) .garment-preview select {flex:1}
+  :is(.backpack,.boutique) .garment-preview :is(h3,p) {margin:0 0 .4em}
+}
+@media(max-width:620px) {
+  .bag-contents,:is(.backpack,.boutique) .wardrobe {grid-template-columns:minmax(0,1fr)}
+  .bag-plate {height:120px; background-position:center 62%}
+  :is(.backpack,.boutique) .wardrobe>*,:is(.backpack,.boutique) .garment-preview>div {grid-column:1}
+  :is(.backpack,.boutique) .garment-preview .daughter-figure {grid-area:auto; height:215px}
+}

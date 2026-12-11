@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg"><g id="sprig">
+  <path d="M3 33Q1 9 10 6Q20 2 34 4" fill="none" stroke="#9b7145" stroke-width="1.6"/>
+  <path d="M7 12Q3 10 2 5Q7 6 7 12ZM12 6Q14 1 21 1Q19 6 12 6ZM22 4Q26 1 32 2Q28 7 22 4ZM4 19Q1 16 1 11Q6 14 4 19ZM4 26Q5 19 11 17Q10 24 4 26Z" fill="#d7ac63" stroke="#6d4a35" stroke-width=".6"/>
+  <g fill="currentColor" stroke="#77504c" stroke-width=".65"><circle cx="8" cy="5" r="3"/><circle cx="11" cy="7" r="3"/><circle cx="10" cy="10" r="3"/><circle cx="6" cy="10" r="3"/><circle cx="5" cy="7" r="3"/></g>
+  <circle cx="8" cy="7.5" r="1.8" fill="#ffdf98"/>
+</g></svg>
